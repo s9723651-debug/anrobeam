@@ -1,5 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  var isAndroid = /Android/i.test(ua) || /Android/i.test(platform);
+  if (!isAndroid) document.documentElement.classList.add("non-android");
+})();
+</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,7 +43,7 @@
   }
   * { box-sizing: border-box; }
   /* Keep the website cross-platform; restrict only the Android APK downloads. */
-  .platform-incompatible { display: none; cursor: default; }
+  .platform-incompatible { display: none; cursor: default; color: var(--ink) !important; background: #ffffff; border-color: var(--line); }
   html.non-android .android-download { display: none !important; }
   html.non-android .platform-incompatible { display: inline-flex; }
 
