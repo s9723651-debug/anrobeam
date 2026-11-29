@@ -12,15 +12,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANRO-BEAM — Send Files Phone to Phone, No Internet Needed</title>
-<meta name="description" content="ANRO-BEAM is a free Android app for sharing files phone-to-phone with a tap, no internet, no cloud, no account. Download the APK directly.">
+<meta name="description" content="ANRO-BEAM is an Android file-sharing app designed for direct local transfers between nearby devices, without an ANRO cloud relay or internet connection.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#10243a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ANRO-BEAM — Send Files Phone to Phone, No Internet Needed">
-<meta property="og:description" content="Touch two phones together and send any file, instantly, with no internet connection and no cloud server in between.">
+<meta property="og:description" content="Choose files, connect nearby Android devices, and transfer directly over a local connection without an ANRO cloud relay.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ANRO-BEAM — Send Files Phone to Phone">
-<meta name="twitter:description" content="No internet, no cloud, no account. Just tap two phones and send.">
+<meta name="twitter:description" content="Direct Android file sharing. No ANRO account or cloud upload.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310243a'/%3E%3Crect x='7' y='6' width='9' height='20' rx='2.5' fill='%232f6bff'/%3E%3Crect x='16' y='6' width='9' height='20' rx='2.5' fill='%23ff7a59'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,12 +42,7 @@
     --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  /* Keep the website cross-platform; restrict only the Android APK downloads. */
-  .platform-incompatible { display: none; cursor: default; color: var(--ink) !important; background: #ffffff; border-color: var(--line); }
-  html.non-android .android-download { display: none !important; }
-  html.non-android .platform-incompatible { display: inline-flex; }
-
-  [hidden] { display: none !important; }
+[hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   a { color: inherit; }
@@ -73,6 +68,12 @@
   .btn-line:hover { border-color: var(--ink); }
   .btn-small { padding: 0.55rem 1.1rem; font-size: 0.95rem; }
   .btn-lg { padding: 1.1rem 2rem; font-size: 1.15rem; }
+
+  /* Non-Android visitors get a clear platform note instead of an APK button. */
+  .platform-notice { display: none; max-width: 32rem; margin: 0.85rem 0 0; padding: 0.9rem 1.1rem; border: 1px solid #9fb4c8; border-radius: 1rem; background: #eaf1f7; color: #10243a; font: 600 0.98rem/1.45 var(--body); box-shadow: none; }
+  html.non-android .android-download { display: none !important; }
+  html.non-android .platform-notice { display: block; }
+  html.non-android .dl-help { display: none; }
 
   /* Header */
   header.top { position: fixed; inset: 0 0 auto 0; z-index: 50; background: rgba(16, 36, 58, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -283,16 +284,44 @@
     .radar i:first-child { opacity: 0.5; transform: scale(0.8); }
     .card { transition: none; }
   }
+
+  .eyebrow{color:var(--beam-deep);font-size:.78rem;font-weight:800;letter-spacing:.16em;margin:0 0 .8rem}
+  .deep{padding:5.5rem 0;background:#f7fafc}.deep.alt{background:#e8eff4}
+  .deep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:2.2rem}
+  .deep-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:1.6rem;box-shadow:0 12px 35px rgba(16,36,58,.045)}
+  .deep-main{grid-column:1/-1;background:var(--ink);color:#fff;padding:2rem}
+  .deep-card h3{font-size:1.45rem;margin:.45rem 0 .7rem}.deep-card p{color:var(--soft);margin:.55rem 0 0}
+  .deep-main p{color:#c0cfdd;max-width:62rem}.deep-kicker{font-size:.74rem;letter-spacing:.14em;font-weight:800;color:var(--beam)}
+  .deep-main .deep-kicker{color:#ff9c83}.deep-foot{font-size:.9rem}
+  .route{display:flex;align-items:center;gap:1rem;margin:1.8rem 0 1rem;max-width:650px}
+  .route-device{display:flex;flex-direction:column;align-items:center;gap:.45rem;min-width:78px;color:#fff;font-size:.85rem}
+  .route-device span{display:grid;place-items:center;width:48px;height:62px;border:2px solid #91b3ff;border-radius:12px;color:#fff;font-weight:800;background:#1c3a5c}
+  .route-line{flex:1;position:relative;height:2px;background:linear-gradient(90deg,#91b3ff,#ff9c83)}
+  .route-line i{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#ff9c83;transform:translate(-50%,-50%);box-shadow:0 0 18px #ff9c83}
+  .route-line small{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;color:#c0cfdd;font-size:.75rem}
+  .deep-link{display:inline-flex;gap:.45rem;margin-top:1rem;color:var(--beam-deep);font-weight:700;text-decoration:none}
+  .note-panel{margin-top:1.2rem;border-left:4px solid var(--spark);border-radius:0 16px 16px 0;padding:1.1rem 1.3rem;background:#fff4f0;color:var(--ink)}
+  .note-panel p{margin-top:.35rem;color:#536579;font-size:.92rem}
+  .compat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:2rem}
+  .compat-grid>div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.35rem}.compat-grid p{color:var(--soft)}
+  .faq-list{margin-top:1.8rem;border-top:1px solid var(--line)}.faq-list details{padding:1.1rem .2rem;border-bottom:1px solid var(--line)}
+  .faq-list summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.1rem}.faq-list details p{margin-top:.7rem;max-width:52rem;color:var(--soft)}
+  @media(max-width:700px){.deep-grid,.compat-grid{grid-template-columns:1fr}.deep-main{grid-column:auto}.route{gap:.5rem}.route-device{min-width:64px}}
+
+
+@media (max-width: 480px) {
+    .dl-box .btn-lg {
+      width: 100%;
+      max-width: 100%;
+      min-height: 3.4rem;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
 </style>
 </head>
 <body>
-<script>
-  (function () {
-    var ua = navigator.userAgent || '';
-    var isAndroid = /Android/i.test(ua);
-    if (!isAndroid) document.documentElement.classList.add('non-android');
-  })();
-</script>
 <!-- Icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -318,7 +347,7 @@
     <nav aria-label="Main">
       <a href="#try">Try it</a>
       <a href="#how">How it works</a>
-      <a href="#features">Features</a>
+      <a href="#features">Features</a><a href="#architecture">Under the hood</a>
       <a href="privacy.html">Privacy</a>
       <a class="btn btn-spark btn-small" href="#download">Get the app</a>
     </nav>
@@ -336,10 +365,10 @@
           <span class="ln"><span>Send the file.</span></span>
           <span class="ln"><span>Nothing else.</span></span>
         </h1>
-        <p class="lede">ANRO-BEAM moves files the way Android Beam once did. Hold two phones back to back and the transfer starts. No sign-up, no upload, no waiting on a server that isn't yours.</p>
+        <p class="lede">ANRO-BEAM brings back the simplicity of nearby sharing: choose files, connect two Android devices, and transfer directly. No account, no cloud upload, and no internet connection required for the transfer.</p>
         <div class="cta-row">
           <a class="btn btn-spark magnet android-download" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download for Android</a>
-          <span class="btn btn-ghost platform-incompatible" aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
+          <p class="platform-notice" role="status">Android only. Windows cannot install an Android APK. Open this page on an Android device to download ANRO-BEAM.</p>
           <a class="btn btn-ghost" href="#try">Try the 3D demo</a>
         </div>
         <p class="fine">Free, no account. File: <code>anrobeam.apk</code></p>
@@ -461,23 +490,23 @@
   <!-- HOW -->
   <section class="how" id="how">
     <div class="wrap">
-      <h2>Three steps. About four seconds.</h2>
-      <p class="section-intro" style="margin-bottom:0">No pairing screens, no network setup. The whole exchange happens in the time it takes to bump two phones together.</p>
+      <h2>Three steps. One direct transfer.</h2>
+      <p class="section-intro" style="margin-bottom:0">The exact connection flow depends on the app build and device support. The core idea stays simple: one sender, one receiver, and a direct local connection.</p>
       <ol class="steps">
         <li class="card" data-tilt>
           <span class="num" aria-hidden="true">1</span>
-          <h3>Open the file</h3>
-          <p>Pick anything: a photo, a PDF, an APK, a whole folder. ANRO-BEAM reads it straight from your file system.</p>
+          <h3>Choose what to send</h3>
+          <p>Select one or more items from Android's file picker, or share content into ANRO-BEAM from another app using the Android share sheet.</p>
         </li>
         <li class="card" data-tilt>
           <span class="num" aria-hidden="true">2</span>
-          <h3>Touch the phones</h3>
-          <p>Hold the two devices back to back. ANRO-BEAM detects proximity and opens a direct link between them.</p>
+          <h3>Make the connection</h3>
+          <p>Put the receiving device in Receive Mode and start the sending flow on the other device. Nearby discovery and the available connection path depend on the build and hardware.</p>
         </li>
         <li class="card" data-tilt>
           <span class="num" aria-hidden="true">3</span>
-          <h3>Confirm and beam</h3>
-          <p>Tap once to send. The file moves phone to phone, never through a server, and lands ready to open.</p>
+          <h3>Approve and transfer</h3>
+          <p>The receiver can accept or decline. Once accepted, the sender streams the selected files directly to the receiving device over a local device-to-device connection.</p>
         </li>
       </ol>
     </div>
@@ -491,23 +520,60 @@
       <div class="tiles">
         <div class="card tile" data-tilt>
           <span class="badge"><svg class="i"><use href="#i-offline"/></svg></span>
-          <div><h3>Works offline</h3><p>No Wi-Fi, no mobile data, no router. ANRO-BEAM talks phone to phone directly.</p></div>
+          <div><h3>No internet required</h3><p>The transfer is local. Wi-Fi Direct uses the phones' Wi-Fi radios to create a direct link; it does not need a home router or mobile data.</p></div>
         </div>
         <div class="card tile" data-tilt>
           <span class="badge"><svg class="i"><use href="#i-files"/></svg></span>
-          <div><h3>Any file type</h3><p>Photos, video, documents, APKs, whole folders. If it's on the phone, it can be beamed.</p></div>
+          <div><h3>Share real files</h3><p>Send photos, videos, documents, APKs and other files that Android makes available to the app. The inspected source limits a batch to 10 files and 5 GB total.</p></div>
         </div>
         <div class="card tile" data-tilt>
           <span class="badge"><svg class="i"><use href="#i-link"/></svg></span>
-          <div><h3>Point-to-point only</h3><p>Files travel directly between the two devices. Nothing is copied to a server in between.</p></div>
+          <div><h3>Direct device-to-device</h3><p>ANRO-BEAM is designed to transfer over a local connection between the two phones, rather than uploading the file to an ANRO cloud relay.</p></div>
         </div>
         <div class="card tile" data-tilt>
           <span class="badge"><svg class="i"><use href="#i-bolt"/></svg></span>
-          <div><h3>No account, no wait</h3><p>There's no sign-up screen and no queue. Open the app and it's already listening.</p></div>
+          <div><h3>No account needed</h3><p>The app does not require an ANRO account or a cloud inbox. The receiver chooses whether to accept an incoming transfer.</p></div>
         </div>
       </div>
     </div>
   </section>
+
+
+  <section class="deep" id="architecture">
+    <div class="wrap">
+      <p class="eyebrow">UNDER THE HOOD</p>
+      <h2>Nearby sharing, explained properly.</h2>
+      <p class="section-intro">ANRO-BEAM is not a file-upload website or a cloud drive. It is an Android-to-Android sharing app built around a local connection between the sender and receiver.</p>
+      <div class="deep-grid">
+        <article class="deep-card deep-main">
+          <span class="deep-kicker">01 / THE IDEA</span><h3>Your file takes the short route.</h3>
+          <p>Cloud sharing often means uploading a file first, then asking someone else to download it. ANRO-BEAM is designed to avoid that detour. The two phones establish a local connection and exchange the file directly.</p>
+          <div class="route"><div class="route-device"><span>A</span><b>Sender</b></div><div class="route-line"><i></i><small>Local connection</small></div><div class="route-device"><span>B</span><b>Receiver</b></div></div>
+          <p class="deep-foot">No ANRO-operated cloud relay is part of the intended transfer route.</p>
+        </article>
+        <article class="deep-card"><span class="deep-kicker">02 / DISCOVERY</span><h3>Finding the other phone</h3><p>The repository implementation uses Bluetooth Low Energy advertising and scanning to help nearby devices discover the receiver. Discovery is separate from the actual file payload transfer.</p><p>Bluetooth discovery helps the phones find each other; it is not the same as sending a large file.</p></article>
+        <article class="deep-card"><span class="deep-kicker">03 / TRANSFER</span><h3>Moving the data</h3><p>The inspected Android source includes Wi-Fi Direct transport using a TCP connection. Wi-Fi Direct creates a local link between devices, so a router, mobile data plan, or internet connection is not required.</p><p>The source also includes a Bluetooth RFCOMM connection path. The active path can depend on the build and connection flow.</p></article>
+        <article class="deep-card"><span class="deep-kicker">04 / CONTROL</span><h3>The receiver stays in control</h3><p>The sender shares transfer information first. The receiver can accept or decline before the file payload is sent. During transfer, ANRO-BEAM reports progress and records the outcome in local transfer history.</p></article>
+        <article class="deep-card"><span class="deep-kicker">05 / BATCHES</span><h3>More than one file</h3><p>The inspected repository source defines a maximum of 10 files per batch and a total batch limit of 5 GB. Files are streamed one after another, with a completion acknowledgement for each file.</p></article>
+        <article class="deep-card"><span class="deep-kicker">06 / PRIVACY</span><h3>Local by design</h3><p>There is no ANRO account, cloud inbox, or ANRO-operated file relay in the transfer design. Files are exchanged between the two devices. Transfer history is kept locally on the device.</p><a class="deep-link" href="privacy.html">Read the privacy policy ↗</a></article>
+      </div>
+      <div class="note-panel"><strong>Version accuracy</strong><p>This technical explanation is based on the Android source currently visible in the public repository. That source identifies an older 0.1.8.9-era implementation. Newer app builds may change discovery, NFC interactions, permissions, or transport behavior. Version-specific claims should be checked against the matching release source.</p></div>
+    </div>
+  </section>
+  <section class="deep alt" id="compatibility"><div class="wrap"><p class="eyebrow">BEFORE YOU SHARE</p><h2>What both phones need.</h2><div class="compat-grid">
+    <div><h3>Two Android devices</h3><p>ANRO-BEAM is an Android app. Both phones need a compatible Android build.</p></div>
+    <div><h3>Nearby radios enabled</h3><p>Bluetooth and Wi-Fi capabilities are used by the inspected implementation. Android permissions and system settings can affect availability.</p></div>
+    <div><h3>Receiver in Receive Mode</h3><p>The receiving phone must be ready to receive. Keep both devices nearby during discovery and transfer.</p></div>
+    <div><h3>No internet connection</h3><p>The transfer itself does not need mobile data or internet. Wi-Fi Direct is a local wireless link, not internet access.</p></div>
+  </div></div></section>
+  <section class="deep" id="faq"><div class="wrap"><p class="eyebrow">QUICK ANSWERS</p><h2>Questions people actually ask.</h2><div class="faq-list">
+    <details><summary>Does ANRO-BEAM use the internet?</summary><p>No internet connection is required for the local file transfer. Wi-Fi Direct uses the Wi-Fi radio, but the phones do not need a router or internet service.</p></details>
+    <details><summary>Does the file go through Google Drive or an ANRO server?</summary><p>The intended architecture is direct device-to-device transfer. The inspected source contains local Bluetooth and Wi-Fi Direct communication, not an ANRO cloud upload step.</p></details>
+    <details><summary>Can I send more than one file?</summary><p>Yes. The inspected source supports batches of up to 10 files, with a combined maximum of 5 GB per batch.</p></details>
+    <details><summary>Can the receiver reject a transfer?</summary><p>Yes. The sender waits for an ACCEPT or DECLINE response before sending the file contents.</p></details>
+    <details><summary>Does it work on iPhone?</summary><p>ANRO-BEAM is an Android app. The current website download is an Android APK, not an iOS installation.</p></details>
+    <details><summary>Why might two phones fail to connect?</summary><p>Device support, Android permissions, Bluetooth/Wi-Fi state, compatibility between app builds, and manufacturer restrictions can affect nearby connections.</p></details>
+  </div></div></section>
 
   <!-- DOWNLOAD -->
   <section class="dl" id="download">
@@ -523,7 +589,7 @@
             <dt>Build</dt><dd>Debug</dd>
           </dl>
           <a class="btn btn-spark btn-lg magnet android-download" id="dlBtn" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download APK</a>
-          <span class="btn btn-line btn-lg platform-incompatible" aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
+          <p class="platform-notice" role="status">Android only. Windows cannot install an Android APK. Open this page on an Android device to download ANRO-BEAM.</p>
           <p class="warn" id="dlWarn" hidden>This download isn't available right now. Please try again later.</p>
         </div>
         <div class="dl-help">
