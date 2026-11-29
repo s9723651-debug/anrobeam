@@ -44,6 +44,7 @@
   * { box-sizing: border-box; }
   /* Keep the website cross-platform; restrict only the Android APK downloads. */
   .platform-incompatible { display: none; cursor: default; color: var(--ink) !important; background: #ffffff; border-color: var(--line); }
+  .platform-incompatible[hidden] { display: none !important; }
   html.non-android .android-download { display: none !important; }
   html.non-android .platform-incompatible { display: inline-flex; }
 
@@ -353,7 +354,10 @@
   (function () {
     var ua = navigator.userAgent || '';
     var isAndroid = /Android/i.test(ua);
-    if (!isAndroid) document.documentElement.classList.add('non-android');
+    if (!isAndroid) {
+      document.documentElement.classList.add('non-android');
+      document.querySelectorAll('.platform-incompatible').forEach(function (el) { el.hidden = false; });
+    }
   })();
 </script>
 <!-- Icon sprite -->
@@ -402,7 +406,7 @@
         <p class="lede">ANRO-BEAM brings back the simplicity of nearby sharing: choose files, connect two Android devices, and transfer directly. No account, no cloud upload, and no internet connection required for the transfer.</p>
         <div class="cta-row">
           <a class="btn btn-spark magnet android-download" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download for Android</a>
-          <span class="btn btn-ghost platform-incompatible" aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
+          <span class="btn btn-ghost platform-incompatible" hidden aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
           <a class="btn btn-ghost" href="#try">Try the 3D demo</a>
         </div>
         <p class="fine">Free, no account. File: <code>anrobeam.apk</code></p>
@@ -623,7 +627,7 @@
             <dt>Build</dt><dd>Debug</dd>
           </dl>
           <a class="btn btn-spark btn-lg magnet android-download" id="dlBtn" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download APK</a>
-          <span class="btn btn-line btn-lg platform-incompatible" aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
+          <span class="btn btn-line btn-lg platform-incompatible" hidden aria-label="ANRO-BEAM is not compatible with this device">Not compatible with this device</span>
           <p class="warn" id="dlWarn" hidden>This download isn't available right now. Please try again later.</p>
         </div>
         <div class="dl-help">
