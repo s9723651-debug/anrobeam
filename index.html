@@ -307,6 +307,45 @@
   .faq-list summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.1rem}.faq-list details p{margin-top:.7rem;max-width:52rem;color:var(--soft)}
   @media(max-width:700px){.deep-grid,.compat-grid{grid-template-columns:1fr}.deep-main{grid-column:auto}.route{gap:.5rem}.route-device{min-width:64px}}
 
+
+  /* Platform notice: .btn's display rule must never override the hidden state. */
+  .btn.platform-incompatible {
+    display: none !important;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 3.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0.85rem 1.25rem;
+    justify-content: center;
+    align-items: center;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    color: #10243a !important;
+    background: #f1f5f9 !important;
+    border: 2px solid #8da1b5 !important;
+    box-shadow: none;
+    cursor: default;
+    position: relative;
+    isolation: isolate;
+  }
+  html.non-android .btn.platform-incompatible {
+    display: inline-flex !important;
+  }
+  .android-download { position: relative; }
+  .cta-row { align-items: center; }
+  .dl-box .android-download,
+  .dl-box .platform-incompatible { vertical-align: top; }
+  @media (max-width: 480px) {
+    .dl-box .btn-lg {
+      width: 100%;
+      max-width: 100%;
+      min-height: 3.4rem;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
 </style>
 </head>
 <body>
