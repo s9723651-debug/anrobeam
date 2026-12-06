@@ -57,7 +57,8 @@
   /* Buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font: 600 1rem var(--body); padding: 0.9rem 1.5rem; border-radius: 999px; border: 2px solid transparent; text-decoration: none; cursor: pointer; transition: background 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
   .btn:active { transform: translateY(1px) scale(0.99); }
-  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .btn[disabled], .apk-download[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .apk-download[aria-disabled="true"] { pointer-events: none; }
   .btn-primary { background: var(--beam); color: #fff; }
   .btn-primary:hover { background: var(--beam-deep); }
   .btn-spark { background: var(--spark); color: var(--ink); box-shadow: 0 10px 30px rgba(255, 122, 89, 0.35); }
@@ -589,7 +590,6 @@
           <a class="btn btn-spark btn-lg magnet apk-download" id="dlBtn" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download APK</a>
           <p class="platform-notice" role="status">This is an Android app. You can download the APK here, but it will not install or run on Windows, macOS, iOS, or other non-Android systems.</p>
           <p class="warn" id="dlWarn" hidden>This download isn't available right now. Please try again later.</p>
-          <p class="fine" id="downloadCooldown" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="dl-help">
           <h3>First-time install</h3>
@@ -997,7 +997,7 @@
       var targetUrl = button.href;
       var originalHtml = button.innerHTML;
       var remaining = 5;
-      button.setAttribute('aria-disabled', 'true');
+      apkDownloadButtons.forEach(function (item) { item.setAttribute('aria-disabled', 'true'); });
 
       function tick() {
         if (remaining > 0) {
@@ -1007,7 +1007,7 @@
           return;
         }
         button.innerHTML = originalHtml;
-        button.removeAttribute('aria-disabled');
+        apkDownloadButtons.forEach(function (item) { item.removeAttribute('aria-disabled'); });
         downloadCooldown = false;
         window.location.assign(targetUrl);
       }
