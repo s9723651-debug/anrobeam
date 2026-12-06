@@ -71,9 +71,7 @@
 
   /* Non-Android visitors get a clear platform note instead of an APK button. */
   .platform-notice { display: none; max-width: 32rem; margin: 0.85rem 0 0; padding: 0.9rem 1.1rem; border: 1px solid #9fb4c8; border-radius: 1rem; background: #eaf1f7; color: #10243a; font: 600 0.98rem/1.45 var(--body); box-shadow: none; }
-  html.non-android .android-download { display: none !important; }
-  html.non-android .platform-notice { display: block; }
-  html.non-android .dl-help { display: none; }
+    html.non-android .platform-notice { display: block; }
 
   /* Header */
   header.top { position: fixed; inset: 0 0 auto 0; z-index: 50; background: rgba(16, 36, 58, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -367,8 +365,8 @@
         </h1>
         <p class="lede">ANRO-BEAM brings back the simplicity of nearby sharing: choose files, connect two Android devices, and transfer directly. No account, no cloud upload, and no internet connection required for the transfer.</p>
         <div class="cta-row">
-          <a class="btn btn-spark magnet android-download" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download for Android</a>
-          <p class="platform-notice" role="status">Android only. Windows cannot install an Android APK. Open this page on an Android device to download ANRO-BEAM.</p>
+          <a class="btn btn-spark magnet apk-download" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download for Android</a>
+          <p class="platform-notice" role="status">This is an Android app. You can download the APK here, but it will not install or run on Windows, macOS, iOS, or other non-Android systems.</p>
           <a class="btn btn-ghost" href="#try">Try the 3D demo</a>
         </div>
         <p class="fine">Free, no account. File: <code>anrobeam.apk</code></p>
@@ -588,9 +586,10 @@
             <dt>Platform</dt><dd>Android</dd>
             <dt>Build</dt><dd>Debug</dd>
           </dl>
-          <a class="btn btn-spark btn-lg magnet android-download" id="dlBtn" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download APK</a>
-          <p class="platform-notice" role="status">Android only. Windows cannot install an Android APK. Open this page on an Android device to download ANRO-BEAM.</p>
+          <a class="btn btn-spark btn-lg magnet apk-download" id="dlBtn" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download APK</a>
+          <p class="platform-notice" role="status">This is an Android app. You can download the APK here, but it will not install or run on Windows, macOS, iOS, or other non-Android systems.</p>
           <p class="warn" id="dlWarn" hidden>This download isn't available right now. Please try again later.</p>
+          <p class="fine" id="downloadCooldown" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="dl-help">
           <h3>First-time install</h3>
@@ -985,6 +984,36 @@
       el.addEventListener('pointerleave', function () { el.style.transform = ''; });
     });
   }
+
+  /* ---------- Cross-platform APK download + five-second cooldown ---------- */
+  var apkDownloadButtons = $('.apk-download');
+  var downloadCooldown = false;
+  apkDownloadButtons.forEach(function (button) {
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (downloadCooldown) return;
+
+      downloadCooldown = true;
+      var targetUrl = button.href;
+      var originalHtml = button.innerHTML;
+      var remaining = 5;
+      button.setAttribute('aria-disabled', 'true');
+
+      function tick() {
+        if (remaining > 0) {
+          button.textContent = 'Download starts in ' + remaining + 's';
+          remaining -= 1;
+          window.setTimeout(tick, 1000);
+          return;
+        }
+        button.innerHTML = originalHtml;
+        button.removeAttribute('aria-disabled');
+        downloadCooldown = false;
+        window.location.assign(targetUrl);
+      }
+      tick();
+    });
+  });
 
   /* ---------- Live APK size check ---------- */
   function fmtBytes(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
