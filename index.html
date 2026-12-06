@@ -57,8 +57,8 @@
   /* Buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font: 600 1rem var(--body); padding: 0.9rem 1.5rem; border-radius: 999px; border: 2px solid transparent; text-decoration: none; cursor: pointer; transition: background 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
   .btn:active { transform: translateY(1px) scale(0.99); }
-  .btn[disabled], .apk-download[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-  .apk-download[aria-disabled="true"] { pointer-events: none; }
+  .btn[disabled], .apk-download[aria-disabled="true"], #downloadAnyway[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  #downloadAnyway[aria-disabled="true"] { pointer-events: none; }
   .btn-primary { background: var(--beam); color: #fff; }
   .btn-primary:hover { background: var(--beam-deep); }
   .btn-spark { background: var(--spark); color: var(--ink); box-shadow: 0 10px 30px rgba(255, 122, 89, 0.35); }
@@ -70,9 +70,14 @@
   .btn-small { padding: 0.55rem 1.1rem; font-size: 0.95rem; }
   .btn-lg { padding: 1.1rem 2rem; font-size: 1.15rem; }
 
-  /* Non-Android visitors get a clear platform note instead of an APK button. */
-  .platform-notice { display: none; max-width: 32rem; margin: 0.85rem 0 0; padding: 0.9rem 1.1rem; border: 1px solid #9fb4c8; border-radius: 1rem; background: #eaf1f7; color: #10243a; font: 600 0.98rem/1.45 var(--body); box-shadow: none; }
-    html.non-android .platform-notice { display: block; }
+  /* Non-Android download confirmation dialog */
+  .download-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1.25rem; background: rgba(5, 14, 26, 0.72); backdrop-filter: blur(8px); }
+  .download-dialog { width: min(100%, 28rem); padding: 2rem; border: 1px solid var(--line); border-radius: 1.5rem; background: var(--panel); color: var(--ink); box-shadow: 0 24px 80px rgba(0,0,0,.35); }
+  .download-dialog h2 { margin: 0 0 .65rem; font: 800 1.65rem/1.15 var(--display); }
+  .download-dialog p { color: var(--soft); margin: 0 0 1.25rem; }
+  .download-dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+  .download-dialog .btn { flex: 1 1 auto; }
+  .download-dialog .btn[disabled] { box-shadow: none; }
 
   /* Header */
   header.top { position: fixed; inset: 0 0 auto 0; z-index: 50; background: rgba(16, 36, 58, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -367,7 +372,6 @@
         <p class="lede">ANRO-BEAM brings back the simplicity of nearby sharing: choose files, connect two Android devices, and transfer directly. No account, no cloud upload, and no internet connection required for the transfer.</p>
         <div class="cta-row">
           <a class="btn btn-spark magnet apk-download" href="anrobeam.apk" download="anrobeam.apk"><svg class="i"><use href="#i-download"/></svg>Download for Android</a>
-          <p class="platform-notice" role="status">This is an Android app. You can download the APK here, but it will not install or run on Windows, macOS, iOS, or other non-Android systems.</p>
           <a class="btn btn-ghost" href="#try">Try the 3D demo</a>
         </div>
         <p class="fine">Free, no account. File: <code>anrobeam.apk</code></p>
@@ -610,6 +614,19 @@
     </div>
   </section>
 </main>
+
+<!-- Non-Android download confirmation -->
+<div class="download-modal" id="downloadModal" hidden>
+  <section class="download-dialog" role="dialog" aria-modal="true" aria-labelledby="downloadDialogTitle" aria-describedby="downloadDialogDescription">
+    <h2 id="downloadDialogTitle">Operating system not supported</h2>
+    <p id="downloadDialogDescription">ANRO-BEAM is an Android app. The APK can be downloaded on this device, but it will not install or run on Windows, macOS, iOS, or other non-Android systems.</p>
+    <p id="downloadCountdown" aria-live="polite">The download button will unlock in 5 seconds.</p>
+    <div class="download-dialog-actions">
+      <button class="btn btn-line" type="button" id="closeDownloadModal">Cancel</button>
+      <a class="btn btn-spark" id="downloadAnyway" href="anrobeam.apk" download="anrobeam.apk" aria-disabled="true">Download anyway (5s)</a>
+    </div>
+  </section>
+</div>
 
 <footer>
   <div class="wrap">
@@ -985,34 +1002,60 @@
     });
   }
 
-  /* ---------- Cross-platform APK download + five-second cooldown ---------- */
-  var apkDownloadButtons = $('.apk-download');
-  var downloadCooldown = false;
-  apkDownloadButtons.forEach(function (button) {
-    button.addEventListener('click', function (event) {
-      event.preventDefault();
-      if (downloadCooldown) return;
+  /* ---------- Non-Android compatibility confirmation ---------- */
+  var apkDownloadButtons = $$('.apk-download');
+  var downloadModal = $('#downloadModal');
+  var downloadAnyway = $('#downloadAnyway');
+  var downloadCountdown = $('#downloadCountdown');
+  var countdownTimer = null;
+  var countdownValue = 5;
 
-      downloadCooldown = true;
-      var targetUrl = button.href;
-      var originalHtml = button.innerHTML;
-      var remaining = 5;
-      apkDownloadButtons.forEach(function (item) { item.setAttribute('aria-disabled', 'true'); });
+  function closeDownloadModal() {
+    downloadModal.hidden = true;
+    if (countdownTimer) window.clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
 
-      function tick() {
-        if (remaining > 0) {
-          button.textContent = 'Download starts in ' + remaining + 's';
-          remaining -= 1;
-          window.setTimeout(tick, 1000);
-          return;
-        }
-        button.innerHTML = originalHtml;
-        apkDownloadButtons.forEach(function (item) { item.removeAttribute('aria-disabled'); });
-        downloadCooldown = false;
-        window.location.assign(targetUrl);
+  function openDownloadModal(sourceButton) {
+    downloadAnyway.href = sourceButton.href;
+    downloadAnyway.setAttribute('download', 'anrobeam.apk');
+    countdownValue = 5;
+    downloadAnyway.setAttribute('aria-disabled', 'true');
+    downloadAnyway.textContent = 'Download anyway (5s)';
+    downloadCountdown.textContent = 'The download button will unlock in 5 seconds.';
+    downloadModal.hidden = false;
+
+    countdownTimer = window.setInterval(function () {
+      countdownValue -= 1;
+      if (countdownValue > 0) {
+        downloadAnyway.textContent = 'Download anyway (' + countdownValue + 's)';
+        downloadCountdown.textContent = 'The download button will unlock in ' + countdownValue + ' seconds.';
+      } else {
+        window.clearInterval(countdownTimer);
+        countdownTimer = null;
+        downloadAnyway.removeAttribute('aria-disabled');
+        downloadAnyway.textContent = 'Download anyway';
+        downloadCountdown.textContent = 'You can download the Android APK now.';
+        downloadAnyway.focus();
       }
-      tick();
+    }, 1000);
+  }
+
+  if (document.documentElement.classList.contains('non-android')) {
+    apkDownloadButtons.forEach(function (button) {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        openDownloadModal(button);
+      });
     });
+  }
+
+  $('#closeDownloadModal').addEventListener('click', closeDownloadModal);
+  downloadModal.addEventListener('click', function (event) {
+    if (event.target === downloadModal) closeDownloadModal();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !downloadModal.hidden) closeDownloadModal();
   });
 
   /* ---------- Live APK size check ---------- */
