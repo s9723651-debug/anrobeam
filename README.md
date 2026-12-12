@@ -6,7 +6,7 @@ Yo! 👋 ANRO-BEAM is an Android-focused, phone-to-phone file-sharing project in
 
 This is an indie project, made by a developer who likes useful, slightly weird, funny apps — and would rather talk to you like a human than sound like a corporate press release. It's also being built on a **zero-budget setup**, so there's no ANRO-operated backend or server to pay for. That budget limit shapes the architecture; it isn't a claim that servers are universally free or that a backend could never be added in the future.
 
-> **Current build:** `v0.1.8.8`  
+> **Current build:** `v1.1.9.1`  
 > **Status:** Indie project in development. Compatibility and transfer behavior can vary by device and build.
 
 ## The ANRO promise 🤝
